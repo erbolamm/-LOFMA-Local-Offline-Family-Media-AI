@@ -491,10 +491,11 @@ async function loadIPs() {
 
             const getBtnStyle = (btnRole) => {
                 const isActive = role === btnRole;
-                if (!isActive) return 'background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:var(--text-secondary); opacity:0.6;';
-                if (btnRole === 'niños') return 'background:var(--warning); border:none; color:white; font-weight:bold; box-shadow:0 0 10px rgba(245,158,11,0.3);';
-                if (btnRole === 'mama') return 'background:var(--success); border:none; color:white; font-weight:bold; box-shadow:0 0 10px rgba(16,185,129,0.3);';
-                return 'background:var(--accent); border:none; color:white; font-weight:bold; box-shadow:0 0 10px rgba(59,130,246,0.3);';
+                if (!isActive) return 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); color:var(--text-secondary); opacity:0.4;';
+
+                if (btnRole === 'niños') return 'background:var(--warning); border:none; color:white; font-weight:800; box-shadow:0 0 15px rgba(245,158,11,0.5); transform: scale(1.05);';
+                if (btnRole === 'mama') return 'background:var(--success); border:none; color:white; font-weight:800; box-shadow:0 0 15px rgba(16,185,129,0.5); transform: scale(1.05);';
+                return 'background:var(--accent); border:none; color:white; font-weight:800; box-shadow:0 0 15px rgba(59,130,246,0.5); transform: scale(1.05);';
             };
 
             return `

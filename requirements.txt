@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+docker
+pydantic
+openai
+python-dotenv
+psutil
+mss
+pyautogui
+pillow
+python-multipart

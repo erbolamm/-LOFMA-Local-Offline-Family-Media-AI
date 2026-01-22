@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AI Control Center Pro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Lucide icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Persistent Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-dot"></div>
+                <h1 style="font-size: 1.2rem;">PROYECTOR FAMILIA</h1>
+                <span id="client-ip-display"
+                    style="font-size: 0.8rem; color: var(--text-secondary); margin-left:10px; opacity:0.7;">IP:
+                    ...</span>
+            </div>
+            <div id="connection-status" class="status-badge on">Conectado</div>
+        </header>
+
+        <!-- Dynamic Main Content -->
+        <main id="main-scroll-area">
+
+            <!-- Dashboard View -->
+            <div id="view-dash" class="view-panel active">
+                <div class="view-header" style="margin-bottom: 30px;">
+                    <h2 style="font-size: 2rem; font-weight: 800;">Panel de Control</h2>
+                    <p style="color: var(--text-secondary);">Gestiona los recursos de tu PC desde cualquier lugar.</p>
+                </div>
+
+                <div class="module-grid">
+                    <!-- AI Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="icon-box" style="color: #60a5fa;"><i data-lucide="sparkles"></i></div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-ai" onchange="toggleModule('ai', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <h3>Inteligencia Artificial</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;">Procesamiento
+                            local con Ollama</p>
+                        <div id="status-ai" class="status-badge off" style="margin-top: 15px; display: inline-block;">
+                            Apagado</div>
+                    </div>
+
+                    <!-- Viewer Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="icon-box" style="color: #f87171;"><i data-lucide="monitor"></i></div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-viewer"
+                                    onchange="toggleModule('viewer', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <h3>Visor Remoto</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;">Control de
+                            escritorio en tiempo real</p>
+                        <div id="status-viewer" class="status-badge off"
+                            style="margin-top: 15px; display: inline-block;">Apagado</div>
+                    </div>
+
+                    <!-- Docker Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="icon-box" style="color: #38bdf8;"><i data-lucide="container"></i></div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-docker"
+                                    onchange="toggleModule('docker', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <h3>Contenedores Docker</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;">Monitorización de
+                            servicios activos</p>
+                        <div id="status-docker" class="status-badge off"
+                            style="margin-top: 15px; display: inline-block;">Apagado</div>
+                    </div>
+
+                    <!-- System Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="icon-box" style="color: #4ade80;"><i data-lucide="activity"></i></div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-system"
+                                    onchange="toggleModule('system', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <h3>Monitor de Sistema</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;">CPU, RAM y
+                            procesos del usuario</p>
+                        <div id="status-system" class="status-badge off"
+                            style="margin-top: 15px; display: inline-block;">Apagado</div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Row -->
+                <div class="card"
+                    style="margin-top: 20px; flex-wrap: wrap; display: flex; justify-content: space-around; align-items: center; gap: 20px; padding: 20px;">
+                    <button class="btn-primary" onclick="cleanSystem()"
+                        style="background: var(--danger); display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="trash-2"></i> <span>Limpiar Sistema</span>
+                    </button>
+                    <div style="display:flex; gap: 30px; flex: 1; justify-content: center;">
+                        <div class="stat-item" style="text-align:center;">
+                            <span style="display:block; font-size: 0.75rem; color: var(--text-secondary);">CPU</span>
+                            <strong id="stat-cpu">0%</strong>
+                        </div>
+                        <div class="stat-item" style="text-align:center;">
+                            <span style="display:block; font-size: 0.75rem; color: var(--text-secondary);">RAM</span>
+                            <strong id="stat-ram">0%</strong>
+                        </div>
+                        <div class="stat-item" style="text-align:center;">
+                            <span
+                                style="display:block; font-size: 0.75rem; color: var(--text-secondary);">STORAGE</span>
+                            <strong id="stat-disk">0%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Chat View -->
+            <div id="view-ai" class="view-panel">
+                <div id="ai-messages" style="flex:1; overflow-y:auto; padding-bottom: 20px;">
+                    <div
+                        style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; margin-bottom: 10px;">
+                        Hola. ¿En qué puedo ayudarte hoy?
+                    </div>
+                </div>
+                <div
+                    style="display:flex; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 20px; border: 1px solid var(--surface-border);">
+                    <input type="text" id="ai-input" placeholder="Pregunta algo..."
+                        style="flex:1; background:transparent; border:none; color:white; padding:10px; outline:none;">
+                    <button class="btn-primary" onclick="sendChat()"><i data-lucide="send"></i></button>
+                </div>
+            </div>
+
+            <!-- Remote View (Canvas/Video) -->
+            <div id="view-viewer" class="view-panel">
+                <div class="viewer-container" id="remote-container">
+                    <img id="remote-screen-img" src="" alt="Escritorio Remoto">
+                    <div id="remote-cursor" style="position: absolute; pointer-events: none; z-index: 100;">
+                        <div
+                            style="width: 12px; height: 18px; border-left: 12px solid white; border-top: 18px solid white; transform: translate(-2px, -2px);">
+                        </div>
+                    </div>
+                </div>
+                <!-- Remote Control Bar -->
+                <div class="viewer-controls"
+                    style="display:flex; justify-content: center; gap: 10px; padding-top: 15px;">
+                    <button class="nav-item" onclick="toggleTabletMode()"><i data-lucide="tablet"></i> <span>Modo
+                            Tablet</span></button>
+                    <button class="nav-item" onclick="focusKeyboard()"><i data-lucide="keyboard"></i>
+                        <span>Teclado</span></button>
+                    <button class="nav-item" id="btn-audio" onclick="toggleAudio()"><i data-lucide="volume-2"></i>
+                        <span>Audio</span></button>
+                </div>
+            </div>
+
+            <!-- Movies View (NEW) -->
+            <div id="view-movies" class="view-panel">
+                <div class="view-header" style="margin-bottom: 30px;">
+                    <h2 style="font-size: 2.2rem; font-weight: 800;">Cine en Casa</h2>
+                    <p style="color: var(--text-secondary);">Selecciona una categoría para empezar la función.</p>
+                </div>
+
+                <div id="movie-categories"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div class="card movie-cat-btn" onclick="showMovieCategory('papis')"
+                        style="padding: 40px 20px; text-align: center; background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05)); border: 2px solid rgba(251, 191, 36, 0.3); cursor: pointer;">
+                        <i data-lucide="crown"
+                            style="width: 48px; height: 48px; color: #fbbf24; margin-bottom: 15px;"></i>
+                        <h2 style="color: #fbbf24; font-size: 1.5rem;">PAPIS</h2>
+                    </div>
+                    <div class="card movie-cat-btn" onclick="showMovieCategory('hermanos')"
+                        style="padding: 40px 20px; text-align: center; background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(244, 114, 182, 0.05)); border: 2px solid rgba(244, 114, 182, 0.3); cursor: pointer;">
+                        <i data-lucide="users"
+                            style="width: 48px; height: 48px; color: #f472b6; margin-bottom: 15px;"></i>
+                        <h2 style="color: #f472b6; font-size: 1.5rem;">HERMANOS</h2>
+                    </div>
+                </div>
+
+                <div id="category-movie-list" class="module-grid" style="display:none;">
+                    <!-- Movies will be listed here -->
+                </div>
+
+                <button id="back-to-cats" onclick="resetMovieView()"
+                    style="display:none; margin-top:20px; background:rgba(255,255,255,0.1); border:none; color:white; padding:10px 20px; border-radius:10px; cursor:pointer;">
+                    <i data-lucide="arrow-left" style="vertical-align: middle; margin-right: 5px;"></i> Volver a
+                    categorías
+                </button>
+            </div>
+
+            <!-- Files View -->
+            <div id="view-files" class="view-panel">
+                <div class="view-header"
+                    style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="font-size: 2rem; font-weight: 800;">Multimedia Familia</h2>
+                        <p style="color: var(--text-secondary);">Gestiona y comparte archivos en la red local.</p>
+                    </div>
+                    <button class="btn-primary" onclick="toggleUploadZone()"
+                        style="display: flex; align-items: center; gap: 8px; background: var(--success);">
+                        <i data-lucide="plus-circle"></i> <span>Agregar Archivo</span>
+                    </button>
+                </div>
+
+                <div id="upload-zone"
+                    style="display: none; border: 2px dashed var(--accent); border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 30px; transition: 0.3s; cursor: pointer; background: rgba(59, 130, 246, 0.05);">
+                    <i data-lucide="upload-cloud"
+                        style="width: 48px; height: 48px; color: var(--accent); margin-bottom: 15px;"></i>
+                    <h3 style="margin-bottom: 10px;">Arrastra archivos aquí</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">o haz clic para seleccionar archivos
+                        de tu dispositivo</p>
+
+                    <div id="upload-progress-container"
+                        style="display: none; width: 100%; max-width: 400px; margin: 20px auto;">
+                        <div
+                            style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem;">
+                            <span id="upload-status-text">Subiendo...</span>
+                            <span id="upload-percentage">0%</span>
+                        </div>
+                        <div
+                            style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden;">
+                            <div id="upload-progress-bar"
+                                style="width: 0%; height: 100%; background: var(--accent); transition: width 0.2s;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="file" id="file-input-hidden" style="display: none;" multiple>
+                </div>
+
+                <div id="file-sections" style="display: flex; flex-direction: column; gap: 30px;">
+                    <section>
+                        <h3
+                            style="margin-bottom: 15px; color: #fbbf24; border-left: 4px solid #fbbf24; padding-left: 10px; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="crown"></i> PAPIS
+                        </h3>
+                        <div id="list-papis" class="module-grid"></div>
+                    </section>
+                    <section>
+                        <h3
+                            style="margin-bottom: 15px; color: #f472b6; border-left: 4px solid #f472b6; padding-left: 10px; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="users"></i> HERMANOS
+                        </h3>
+                        <div id="list-hermanos" class="module-grid"></div>
+                    </section>
+                    <section>
+                        <h3
+                            style="margin-bottom: 15px; color: #10b981; border-left: 4px solid #10b981; padding-left: 10px; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="share-2"></i> COMPARTIDOS
+                        </h3>
+                        <div id="list-compartidos" class="module-grid"></div>
+                    </section>
+                    <section>
+                        <h3
+                            style="margin-bottom: 15px; color: #60a5fa; border-left: 4px solid #60a5fa; padding-left: 10px; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="folder-user"></i> MIS SUBIDAS
+                        </h3>
+                        <div id="list-mis_archivos" class="module-grid"></div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Video Player Overlay (Modal) -->
+            <div id="video-overlay"
+                style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.98); z-index:2000; align-items:center; justify-content:center; flex-direction:column; backdrop-filter: blur(20px);">
+
+                <div class="video-container-pro"
+                    style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+                    <video id="main-video-player" playsinline style="max-height:100%; max-width:100%;"></video>
+
+                    <!-- Overlay Warning -->
+                    <div id="video-format-warning"
+                        style="display:none; position:absolute; top:20%; background:rgba(239, 68, 68, 0.9); color:white; padding:15px 30px; border-radius:12px; font-weight:600; text-align:center; z-index:10;">
+                        <i data-lucide="alert-triangle" style="vertical-align: middle; margin-right: 10px;"></i>
+                        Este formato puede no ser compatible con tu navegador.
+                    </div>
+
+                    <!-- Custom Controls -->
+                    <div class="video-controls-pro"
+                        style="position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.9)); padding:20px 30px; display:flex; flex-direction:column; gap:15px; opacity:0; transition: opacity 0.3s; z-index:5;">
+                        <div id="video-title-pro"
+                            style="color:white; font-size: 1.2rem; font-weight:700; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+                            Título de la Película</div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-container-pro"
+                            style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; cursor:pointer; position:relative;"
+                            id="video-progress-container">
+                            <div id="video-progress-bar"
+                                style="height:100%; width:0%; background:var(--accent); border-radius:4px; position:relative;">
+                                <div
+                                    style="position:absolute; right:-6px; top:-4px; width:16px; height:16px; background:white; border-radius:50%; box-shadow:0 0 10px rgba(0,0,0,0.5);">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <div style="display:flex; gap:20px; align-items:center;">
+                                <button onclick="togglePlayPause()" class="v-btn" id="btn-play-pause"><i
+                                        data-lucide="play"></i></button>
+                                <button onclick="seekVideo(-10)" class="v-btn"><i data-lucide="rotate-ccw"></i> <span
+                                        style="font-size: 0.7rem; margin-left:-5px;">10</span></button>
+                                <button onclick="seekVideo(10)" class="v-btn"><i data-lucide="rotate-cw"></i> <span
+                                        style="font-size: 0.7rem; margin-left:-5px;">10</span></button>
+                                <span id="video-time"
+                                    style="color:white; font-family: monospace; font-size: 0.9rem;">00:00 / 00:00</span>
+                            </div>
+
+                            <div style="display:flex; gap:20px; align-items:center;">
+                                <select id="playback-speed" onchange="changeSpeed()"
+                                    style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:5px; padding:5px; outline:none; font-size:0.85rem;">
+                                    <option value="0.5">0.5x</option>
+                                    <option value="1.0" selected>1.0x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2.0">2.0x</option>
+                                </select>
+                                <button onclick="toggleFullscreen()" class="v-btn"><i
+                                        data-lucide="maximize"></i></button>
+                                <button onclick="closeVideo()" class="v-btn"
+                                    style="background:rgba(239, 68, 68, 0.2); color:#ef4444;"><i
+                                        data-lucide="x"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kids View (NEW) -->
+            <div id="view-kids" class="view-panel">
+                <div class="kids-header">
+                    <h1 class="kids-title">✨ Zona Kids ✨</h1>
+                    <p class="kids-subtitle">¡Hola! ¿A qué quieres jugar hoy?</p>
+                </div>
+
+                <div id="kids-main-menu" class="kids-grid">
+                    <div class="kids-card movies" onclick="showKidsContent('movies')">
+                        <div class="kids-icon"><i data-lucide="clapperboard"></i></div>
+                        <h2>🎬 Pelis</h2>
+                    </div>
+                    <div class="kids-card series" onclick="showKidsContent('series')">
+                        <div class="kids-icon"><i data-lucide="tv"></i></div>
+                        <h2>📺 Series</h2>
+                    </div>
+                    <div class="kids-card games" onclick="showKidsMenu('games')">
+                        <div class="kids-icon"><i data-lucide="gamepad-2"></i></div>
+                        <h2>🎮 Juegos</h2>
+                    </div>
+                </div>
+
+                <!-- Kids Content List (Movies/Series) -->
+                <div id="kids-content-list" style="display:none; width: 100%;">
+                    <button class="kids-back-btn" onclick="showKidsMenu('main')">
+                        <i data-lucide="arrow-left"></i> Volver al Inicio
+                    </button>
+                    <div id="kids-items-grid" class="kids-grid" style="margin-top: 20px;">
+                        <!-- Items will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Kids Games Menu -->
+                <div id="kids-games-menu" style="display:none; width: 100%;">
+                    <button class="kids-back-btn" onclick="showKidsMenu('main')">
+                        <i data-lucide="arrow-left"></i> Volver al Inicio
+                    </button>
+
+                    <div class="kids-grid" style="margin-top: 20px;">
+                        <div class="kids-card game-item" onclick="startMemoryGame(1)">
+                            <div class="kids-icon">🦁</div>
+                            <h3>Animales (Nivel 1)</h3>
+                        </div>
+                        <div class="kids-card game-item" onclick="startMemoryGame(2)">
+                            <div class="kids-icon">🍎</div>
+                            <h3>Frutas (Nivel 2)</h3>
+                        </div>
+                        <div class="kids-card game-item" onclick="startMemoryGame(3)">
+                            <div class="kids-icon">😃</div>
+                            <h3>Caras (Nivel 3)</h3>
+                        </div>
+                        <div class="kids-card game-item external" onclick="openExternalGame()">
+                            <div class="kids-icon"><i data-lucide="rocket"></i></div>
+                            <h3>Juego Mágico</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Game Container -->
+                <div id="memory-game-container" style="display:none; width: 100%;">
+                    <button class="kids-back-btn" onclick="showKidsMenu('games')">
+                        <i data-lucide="arrow-left"></i> Volver a Juegos
+                    </button>
+                    <div class="memory-game-stats">
+                        <span>Aciertos: <span id="memory-score">0</span></span>
+                        <span>Nivel: <span id="memory-level">1</span></span>
+                    </div>
+                    <div id="memory-board" class="memory-board"></div>
+                </div>
+
+                <!-- External Game Iframe -->
+                <div id="external-game-container" style="display:none; width: 100%; height: 70vh;">
+                    <button class="kids-back-btn" onclick="showKidsMenu('games')" style="margin-bottom: 10px;">
+                        <i data-lucide="arrow-left"></i> Salir del Juego
+                    </button>
+                    <iframe id="kids-external-iframe" src=""
+                        style="width:100%; height:100%; border-radius: 20px; border: 4px solid var(--kids-accent);"></iframe>
+                </div>
+            </div>
+
+            <!-- Settings View (NEW) -->
+            <div id="view-settings" class="view-panel">
+                <div class="view-header" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 2rem; font-weight: 800;">Seguridad e IPs</h2>
+                    <p style="color: var(--text-secondary);">Gestiona qué dispositivos pueden controlar este PC.</p>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px; display:flex; align-items:center; gap:10px;">
+                        <i data-lucide="shield-check" style="color: var(--success);"></i> Dispositivos y Permisos
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px;">
+                        Selecciona el rol para cada dispositivo que intente conectarse o que ya esté autorizado.
+                    </p>
+                    <div id="ip-list"
+                        style="display: flex; flex-direction: column; gap: 12px; max-height: 450px; overflow-y: auto;">
+                        <!-- IP items here -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Responsive Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="showView('dash')" id="nav-dash">
+                <i data-lucide="layout-grid"></i>
+                <span>Inicio</span>
+            </div>
+            <div class="nav-item" onclick="showView('ai')" id="nav-ai">
+                <i data-lucide="message-square"></i>
+                <span>IA</span>
+            </div>
+            <div class="nav-item" onclick="showView('movies')" id="nav-movies">
+                <i data-lucide="clapperboard"></i>
+                <span>Cine</span>
+            </div>
+            <div class="nav-item" onclick="showView('viewer')" id="nav-viewer">
+                <i data-lucide="monitor"></i>
+                <span>Visor</span>
+            </div>
+            <div class="nav-item" onclick="showView('files')" id="nav-files">
+                <i data-lucide="files"></i>
+                <span>Archivos</span>
+            </div>
+            <div class="nav-item" onclick="showView('settings')" id="nav-settings">
+                <i data-lucide="shield"></i>
+                <span>Seguridad</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Hidden keyboard input -->
+    <input type="text" id="hidden-kb-input" style="position: absolute; opacity: 0; pointer-events: none;">
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

@@ -510,18 +510,18 @@ async function loadIPs() {
                         </span>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center;">
+                        <div style="display:flex; background:rgba(0,0,0,0.2); padding:4px; border-radius:10px; gap:4px; margin-right:8px;">
+                            <button onclick="authorizeIP('${ip}', 'niños')" style="${getBtnStyle('niños')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Niños</button>
+                            <button onclick="authorizeIP('${ip}', 'mama')" style="${getBtnStyle('mama')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Mamá</button>
+                            <button onclick="authorizeIP('${ip}', 'admin')" style="${getBtnStyle('admin')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Admin</button>
+                        </div>
                         ${deletable ? `
-                            <div style="display:flex; background:rgba(0,0,0,0.2); padding:4px; border-radius:10px; gap:4px; margin-right:8px;">
-                                <button onclick="authorizeIP('${ip}', 'niños')" style="${getBtnStyle('niños')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Niños</button>
-                                <button onclick="authorizeIP('${ip}', 'mama')" style="${getBtnStyle('mama')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Mamá</button>
-                                <button onclick="authorizeIP('${ip}', 'admin')" style="${getBtnStyle('admin')} padding:6px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer; transition:0.2s;">Admin</button>
-                            </div>
                             <button onclick="removeIP('${ip}')" style="background:rgba(239,68,68,0.1); border:none; color:var(--danger); cursor:pointer; padding:8px; border-radius:10px; transition:0.2s;" title="Eliminar">
                                 <i data-lucide="trash-2" style="width:18px;"></i>
                             </button>
                         ` : `
-                            <div style="display:flex; align-items:center; gap:8px; background:rgba(59,130,246,0.1); padding:6px 15px; border-radius:10px; color:var(--accent); font-weight:700; font-size:0.8rem;">
-                                <i data-lucide="shield" style="width:14px;"></i> SISTEMA
+                            <div style="display:flex; align-items:center; gap:8px; background:rgba(59,130,246,0.1); padding:6px 15px; border-radius:10px; color:var(--accent); font-weight:700; font-size:0.8rem;" title="Este dispositivo es el servidor LOFMA">
+                                <i data-lucide="shield" style="width:14px;"></i> LOCAL
                             </div>
                         `}
                     </div>
@@ -556,7 +556,7 @@ async function loadIPs() {
                             <i data-lucide="network" style="width:18px; color: var(--accent)"></i>
                             Red: *${suffix}
                         </span>
-                        <span style="font-size:0.8rem; opacity:0.7; margin-left:26px;">Acceso Administrador Automático</span>
+                        <span style="font-size:0.8rem; opacity:0.7; margin-left:26px;">Acceso Administrador Automático LOFMA</span>
                     </div>
                     <i data-lucide="lock" style="width:18px; color:var(--text-secondary); margin-right:15px;"></i>
                 </div>
@@ -570,14 +570,17 @@ async function loadIPs() {
 
 async function authorizeIP(ip, role) {
     try {
+        console.log(`LOFMA: Asignando rol ${role} a ${ip}...`);
         const res = await fetch('/api/config/ips', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ip, role })
         });
         if (res.status === 403) { await handleUnauthorized(res); return; }
-        loadIPs();
-    } catch (e) { console.error(e); }
+
+        // Small delay to ensure server-side save is finished before re-polling
+        setTimeout(loadIPs, 350);
+    } catch (e) { console.error("Error en authorizeIP LOFMA:", e); }
 }
 
 async function removeIP(ip) {

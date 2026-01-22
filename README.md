@@ -1,6 +1,6 @@
-# Proyector Familia: Centro Multimedia Inteligente 🦄
+# LOFMA: Local Offline Family Media AI 🦄
 
-Este proyecto transforma un PC en un potente servidor multimedia y de control remoto, diseñado para ser utilizado por toda la familia de forma segura y lúdica.
+This project transforms a PC into a powerful multimedia and remote control server, designed for the whole family as a secure, local-first experience.
 
 ## 🚀 Características Principales
 
@@ -38,7 +38,7 @@ El sistema utiliza un modelo de **confianza por dispositivo (ID-IP)**:
 
 ## 🧠 Inteligencia Artificial (Local & Segura)
 
-El "Proyector Familia" integra una IA impulsada por **Ollama**:
+El sistema **LOFMA** integra una IA impulsada por **Ollama**:
 - **Privacidad**: Todo el procesamiento de lenguaje natural ocurre dentro de tu propia red local.
 - **Docker**: El servicio corre en un contenedor aislado, garantizando que el sistema principal se mantenga limpio y rápido.
 - **Interacción**: Disponible a través del módulo "IA Chat" en el menú principal.

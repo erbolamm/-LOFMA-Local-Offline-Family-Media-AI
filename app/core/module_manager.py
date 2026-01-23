@@ -10,7 +10,7 @@ class ModuleManager:
             "system": False,
             "viewer": False
         }
-        self.states = self._load_states()
+        self.states = self.default_states # Siempre empezar con todo apagado al arrancar el servidor
 
     def _load_states(self):
         if os.path.exists(self.state_file):

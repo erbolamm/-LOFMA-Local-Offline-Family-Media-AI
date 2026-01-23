@@ -192,10 +192,35 @@ async def get_modules():
 async def set_module(name: str, enabled: bool):
     success = module_manager.set_state(name, enabled)
     
-    # Side effects
-    if name == "viewer" and not enabled:
-        remote_service.stop_capture()
-        
+    # Side effects: Real actions when toggling modules
+    if name == "viewer":
+        if not enabled:
+            remote_service.stop_capture()
+        # If enabled, it starts capturing on first request to /api/system/screen
+            
+    elif name == "ai":
+        if enabled:
+            # Intentar arrancar Ollama si no responde
+            import subprocess
+            try:
+                # Comprobar si Ollama está corriendo
+                import requests
+                requests.get("http://localhost:11434/api/tags", timeout=1)
+            except:
+                # Si falla, intentar arrancarlo (asumiendo que está en el PATH)
+                subprocess.Popen(["ollama", "serve"], shell=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        else:
+            # Opcionalmente matar ollama, pero suele ser mejor dejarlo en segundo plano 
+            # o solo apagar la capacidad de respuesta de la IA en la UI
+            pass
+
+    elif name == "docker":
+        if enabled:
+            # Intentar arrancar Docker Desktop si no corre
+            if not docker.client:
+                import subprocess
+                subprocess.Popen(["C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe"], shell=True)
+                
     return {"success": success, "module": name, "enabled": enabled}
 
 # Static Files & Frontend

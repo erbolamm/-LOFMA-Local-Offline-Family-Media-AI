@@ -672,6 +672,11 @@ async function initApp() {
             });
         }
 
+        if (state.isAdmin) {
+            const adminBadge = document.getElementById('admin-badge');
+            if (adminBadge) adminBadge.style.display = 'inline-block';
+        }
+
         // Handle path persistence
         const handleHash = () => {
             const defaultView = state.isKids ? 'kids' : (state.isAdmin ? 'dash' : 'movies');

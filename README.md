@@ -2,6 +2,8 @@
 
 This project transforms a PC into a powerful multimedia and remote control server, designed for the whole family as a secure, local-first experience.
 
+Este proyecto transforma un PC en un potente servidor multimedia y de control remoto, diseñado para toda la familia como una experiencia segura y local.
+
 ## 🚀 Características Principales
 
 - **Gestión de Roles**: Sistema de 3 tipos de usuarios (Admin, Mamá/Papá, Niños).
